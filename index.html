@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Prayer Power Ministry — Finance System</title>
+
+  <!-- PWA & iPhone (iOS) App Support -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Prayer Power" />
+
+  <!-- English + Proper Telugu Unicode Font Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop / Laptop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./logo.jpg" alt="Prayer Power Ministry Logo" class="brand-logo" />
+        <div>
+          <div class="brand-title" id="sidebarChurchName">Prayer Power Ministry</div>
+          <div class="brand-sub">Finance System</div>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-page="analysis">📈 Analysis</button>
+        <button class="nav-btn" data-page="add">➕ Add Entry</button>
+        <button class="nav-btn" data-page="transactions">📋 Transactions</button>
+        <button class="nav-btn" data-page="donors">👥 Donors</button>
+        <button class="nav-btn" data-page="settings">⚙️ Settings & Sync</button>
+      </nav>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <img src="./logo.jpg" alt="Prayer Power Ministry" class="topbar-logo" />
+          <div class="topbar-title">
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="churchSubtitle">Prayer Power Ministry • Financial Overview</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-demo" id="modeBadge">Demo Mode</span>
+          <span class="badge badge-role" id="roleBadge">Admin</span>
+        </div>
+      </header>
+
+      <!-- PAGE 1: DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Income</div>
+            <div class="kpi-value text-income" id="kpiIncome">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Expenses</div>
+            <div class="kpi-value text-expense" id="kpiExpense">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Available Balance</div>
+            <div class="kpi-value text-primary" id="kpiBalance">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cash / Bank Split</div>
+            <div class="kpi-value" style="font-size:15px;" id="kpiAccounts">Cash: ₹0<br>Bank: ₹0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Fund-wise Balances</h2>
+          <div class="fund-list" id="fundBalances"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Monthly Income vs Expenses</h2>
+            <div class="chart-bars" id="monthlyChart"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Category-wise Expenses</h2>
+            <div class="chart-bars" id="categoryChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 1B: GRAPHIC ANALYSIS -->
+      <section id="page-analysis" class="page">
+        <div class="card">
+          <div class="analysis-controls">
+            <div class="field" style="flex:1;">
+              <label>Fund Scope</label>
+              <select id="analysisFund">
+                <option value="ALL">All Funds</option>
+                <option value="General Fund">General Fund</option>
+                <option value="Building Fund">Building Fund</option>
+                <option value="Charity Fund">Charity Fund</option>
+                <option value="Mission Fund">Mission Fund</option>
+                <option value="Special Event Fund">Special Event Fund</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1;">
+              <label>Time Range</label>
+              <select id="analysisRange">
+                <option value="ALL">All Available Data</option>
+                <option value="MONTH">Current Month</option>
+                <option value="6M">Last 6 Months</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Incoming vs Outgoing Ratio</h2>
+            <div id="graphicRatio" class="graphic-box"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Payment Mode Breakdown (Incoming)</h2>
+            <div id="graphicModes" class="graphic-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Incoming & Outgoing Trend (Available Data)</h2>
+          <div id="graphicTrend" class="graphic-scroll"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Incoming by Fund</h2>
+            <div id="graphicFunds" class="chart-bars"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Outgoing by Category</h2>
+            <div id="graphicCategories" class="chart-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: ADD ENTRY -->
+      <section id="page-add" class="page">
+        <div class="card">
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" data-entry="income">➕ Income</button>
+            <button type="button" class="seg-btn" data-entry="expense">💸 Expense</button>
+            <button type="button" class="seg-btn" data-entry="transfer">🔄 Transfer</button>
+          </div>
+
+          <!-- INCOME FORM -->
+          <form id="formIncome" class="form-grid">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="incDate" required />
+            </div>
+            <div class="field">
+              <label>Income Type</label>
+              <select id="incType">
+                <option value="Weekly Offering">Weekly Offering</option>
+                <option value="Individual Donation">Individual Donation</option>
+                <option value="Special Collection">Special Collection</option>
+              </select>
+            </div>
+            <div class="field" id="incServiceWrap">
+              <label>Service Type</label>
+              <select id="incService">
+                <option value="Sunday Worship">Sunday Worship</option>
+                <option value="Friday Prayer">Friday Prayer</option>
+                <option value="Special Meeting">Special Meeting</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fund</label>
+              <select id="incFund">
+                <option value="General Fund">General Fund</option>
+                <option value="Building Fund">Building Fund</option>
+                <option value="Charity Fund">Charity Fund</option>
+                <option value="Mission Fund">Mission Fund</option>
+                <option value="Special Event Fund">Special Event Fund</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Amount (₹)</label>
+              <input type="number" id="incAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label>Payment Mode</label>
+              <select id="incMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+            <div class="field" id="incDonorWrap">
+              <label>Donor Name (English or తెలుగు)</label>
+              <input type="text" id="incDonor" placeholder="Enter donor name" />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="incAnonymous" />
+                <span>Anonymous Donation</span>
+              </label>
+            </div>
+            <div class="field">
+              <label>Purpose / Description (English or తెలుగు)</label>
+              <input type="text" id="incPurpose" placeholder="Tithe, Thanksgiving, Building..." />
+            </div>
+            <div class="field">
+              <label>UTR / Cheque / Reference No (Optional)</label>
+              <input type="text" id="incRef" placeholder="Ref number if UPI/Bank/Cheque" />
+            </div>
+            <div class="field" id="incCount1Wrap">
+              <label>Counted By (Person 1)</label>
+              <input type="text" id="incCount1" placeholder="Treasurer / Deacon name" />
+            </div>
+            <div class="field" id="incCount2Wrap">
+              <label>Counted By (Person 2)</label>
+              <input type="text" id="incCount2" placeholder="Second witness name" />
+            </div>
+            <div class="field full">
+              <label>Notes (Optional, English or తెలుగు)</label>
+              <textarea id="incNotes" rows="2" placeholder="Any extra notes..."></textarea>
+            </div>
+            <div class="field full">
+              <label>Receipt / Proof Image (Optional)</label>
+              <div class="attach-box">
+                <div class="attach-actions">
+                  <button type="button" class="btn btn-outline" onclick="triggerFile('incCamera')">📷 Take Photo</button>
+                  <button type="button" class="btn btn-outline" onclick="triggerFile('incFile')">📁 Upload File</button>
+                </div>
+                <input type="file" id="incCamera" accept="image/*" capture="environment" hidden />
+                <input type="file" id="incFile" accept="image/*,application/pdf" hidden />
+                <div id="incPreview" class="attach-preview" style="display:none;"></div>
+              </div>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-income btn-block">Save Income Entry</button>
+            </div>
+          </form>
+
+          <!-- EXPENSE FORM -->
+          <form id="formExpense" class="form-grid" style="display:none;">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div class="field">
+              <label>Expense Category</label>
+              <select id="expCategory">
+                <option value="Food and Feeding Programs">Food and Feeding Programs</option>
+                <option value="Gadgets and Equipment">Gadgets and Equipment</option>
+                <option value="Electricity, Rent, and Utilities">Electricity, Rent, and Utilities</option>
+                <option value="Repairs and Maintenance">Repairs and Maintenance</option>
+                <option value="Charity and Assistance">Charity and Assistance</option>
+                <option value="Church Events and Programs">Church Events and Programs</option>
+                <option value="Salaries and Honorariums">Salaries and Honorariums</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fund</label>
+              <select id="expFund">
+                <option value="General Fund">General Fund</option>
+                <option value="Building Fund">Building Fund</option>
+                <option value="Charity Fund">Charity Fund</option>
+                <option value="Mission Fund">Mission Fund</option>
+                <option value="Special Event Fund">Special Event Fund</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Amount (₹)</label>
+              <input type="number" id="expAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label>Paid To (Person / Vendor, English or తెలుగు)</label>
+              <input type="text" id="expPaidTo" placeholder="Vendor or person name" required />
+            </div>
+            <div class="field">
+              <label>Payment Mode</label>
+              <select id="expMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Description / Notes (English or తెలుగు)</label>
+              <textarea id="expDesc" rows="2" placeholder="Bill details, purpose..."></textarea>
+            </div>
+            <div class="field full">
+              <label>Bill / Receipt Photo or PDF (Optional)</label>
+              <div class="attach-box">
+                <div class="attach-actions">
+                  <button type="button" class="btn btn-outline" onclick="triggerFile('expCamera')">📷 Take Photo</button>
+                  <button type="button" class="btn btn-outline" onclick="triggerFile('expFile')">📁 Upload File</button>
+                </div>
+                <input type="file" id="expCamera" accept="image/*" capture="environment" hidden />
+                <input type="file" id="expFile" accept="image/*,application/pdf" hidden />
+                <div id="expPreview" class="attach-preview" style="display:none;"></div>
+              </div>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-expense btn-block">Save Expense Entry</button>
+            </div>
+          </form>
+
+          <!-- TRANSFER (CONTRA) FORM -->
+          <form id="formTransfer" class="form-grid" style="display:none;">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="trfDate" required />
+            </div>
+            <div class="field">
+              <label>Transfer Type</label>
+              <select id="trfType">
+                <option value="Cash-to-Bank">Cash Deposit to Bank</option>
+                <option value="Bank-to-Cash">Cash Withdrawal from Bank</option>
+                <option value="Inter-Fund">Inter-Fund Transfer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>From Account / Fund</label>
+              <input type="text" id="trfFrom" value="Cash-in-Hand" required />
+            </div>
+            <div class="field">
+              <label>To Account / Fund</label>
+              <input type="text" id="trfTo" value="Bank Account" required />
+            </div>
+            <div class="field">
+              <label>Amount (₹)</label>
+              <input type="number" id="trfAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label>Reference / Deposit Slip No</label>
+              <input type="text" id="trfRef" placeholder="Optional reference" />
+            </div>
+            <div class="field full">
+              <label>Notes (English or తెలుగు)</label>
+              <input type="text" id="trfNotes" placeholder="Reason or committee approval note" />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary btn-block">Save Transfer Entry</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAGE 3: TRANSACTIONS & REPORTS -->
+      <section id="page-transactions" class="page">
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="searchQuery" placeholder="Search donor, vendor, తెలుగు, or amount..." />
+            <select id="filterType">
+              <option value="ALL">All Types</option>
+              <option value="Income">Income Only</option>
+              <option value="Expense">Expenses Only</option>
+              <option value="Transfer">Transfers Only</option>
+            </select>
+            <select id="filterFund">
+              <option value="ALL">All Funds</option>
+              <option value="General Fund">General Fund</option>
+              <option value="Building Fund">Building Fund</option>
+              <option value="Charity Fund">Charity Fund</option>
+              <option value="Mission Fund">Mission Fund</option>
+              <option value="Special Event Fund">Special Event Fund</option>
+            </select>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">⬇ Excel CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div id="txList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: DONORS -->
+      <section id="page-donors" class="page">
+        <div class="card">
+          <h2 class="card-title">Donor & Member Directory</h2>
+          <div class="field" style="margin-bottom:14px;">
+            <input type="text" id="donorSearch" placeholder="Search donor name (English or తెలుగు)..." />
+          </div>
+          <div id="donorList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: SETTINGS & SYNC -->
+      <section id="page-settings" class="page">
+        <div class="card">
+          <h2 class="card-title">Backend Connection (Google Sheets & Auth)</h2>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Google Apps Script Web App URL</label>
+              <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div class="field full">
+              <label>Google OAuth Client ID (for Google Sign-In)</label>
+              <input type="text" id="cfgClientId" placeholder="123456789-xxxx.apps.googleusercontent.com" />
+            </div>
+            <div class="field">
+              <label>Church Name (English or తెలుగు)</label>
+              <input type="text" id="cfgChurchName" value="Prayer Power Ministry" />
+            </div>
+            <div class="field">
+              <label>Expense Approval Limit (₹)</label>
+              <input type="number" id="cfgApprovalLimit" inputmode="decimal" value="5000" />
+            </div>
+            <div class="field full" style="display:flex; flex-direction:row; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn btn-primary" id="btnSaveConfig">Save & Connect</button>
+              <button type="button" class="btn btn-outline" id="btnSyncOffline">Sync Offline Drafts (<span id="offlineCount">0</span>)</button>
+              <button type="button" class="btn btn-outline" id="btnResetDemo">Load Demo Data</button>
+              <button type="button" class="btn btn-expense" id="btnResetZero">Reset Everything to Zero</button>
+            </div>
+            <div class="field full" id="googleSignInWrap">
+              <div id="g_id_signin"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Install on iPhone & Android</h2>
+          <p style="margin:0 0 8px; font-size:14px; color:var(--text-muted);">
+            <strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.
+          </p>
+          <p style="margin:0; font-size:14px; color:var(--text-muted);">
+            <strong>Android (Chrome):</strong> Tap the <strong>⋮ Menu</strong> and select <strong>Install App</strong> or <strong>Add to Home Screen</strong>.
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Mobile / iPhone Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-page="dashboard"><span class="bnav-icon">📊</span><span>Home</span></button>
+    <button class="bnav-btn" data-page="analysis"><span class="bnav-icon">📈</span><span>Analysis</span></button>
+    <button class="bnav-btn" data-page="add"><span class="bnav-icon">➕</span><span>Add</span></button>
+    <button class="bnav-btn" data-page="transactions"><span class="bnav-icon">📋</span><span>History</span></button>
+    <button class="bnav-btn" data-page="donors"><span class="bnav-icon">👥</span><span>Donors</span></button>
+    <button class="bnav-btn" data-page="settings"><span class="bnav-icon">⚙️</span><span>Setup</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
