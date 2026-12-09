@@ -699,3 +699,9 @@ html, body {
 .btn-google:hover:not(:disabled) { border-color: var(--amethyst); }
 .btn-google:disabled { opacity: 0.55; cursor: not-allowed; }
 .login-hint { margin: 0 0 4px; font-size: 13px; color: #6b5d80; }
+.email-modal { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(27, 18, 48, 0.62); }
+.email-modal[hidden] { display: none; }
+.email-box { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 22px 20px 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+.email-box h3 { margin: 0 0 6px; font-family: 'Cormorant Garamond', 'Noto Sans Telugu', Georgia, serif; font-size: 28px; line-height: 1.1; color: var(--royal); }
+.email-box .lead { margin: 0 0 14px; font-size: 14px; color: #5b4a73; }
+.email-actions { display: grid; grid-template-columns: 1fr 1.7fr; gap: 10px; margin-top: 6px; }

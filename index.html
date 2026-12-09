@@ -50,6 +50,23 @@
         <button type="button" class="login-demo" id="btnDemo">Preview with demo data</button>
       </div>
     </section>
+
+    <!-- Email dialog -->
+    <div class="email-modal" id="emailModal" hidden role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+      <form class="email-box" id="emailForm" novalidate>
+        <h3 id="emailModalTitle">Which account?</h3>
+        <p class="lead">Enter the email address that was added as admin, accountant or viewer.</p>
+        <div class="field">
+          <label for="signinEmail">Email address</label>
+          <input type="email" id="signinEmail" autocomplete="email" inputmode="email" autocapitalize="none" placeholder="name@gmail.com" />
+        </div>
+        <p class="login-msg" id="emailErr" role="alert"></p>
+        <div class="email-actions">
+          <button type="button" class="btn btn-outline" id="btnEmailCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Continue with Google</button>
+        </div>
+      </form>
+    </div>
   </div>
   <div class="app-shell">
     <!-- Desktop / Laptop Sidebar -->
