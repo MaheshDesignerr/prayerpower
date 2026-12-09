@@ -154,6 +154,11 @@ function bindEvents() {
   document.getElementById('btnAuth').addEventListener('click', () => (isLiveMode() ? signOut() : showLogin()));
   document.getElementById('btnDemo').addEventListener('click', startDemo);
   document.getElementById('btnLoginSetup').addEventListener('click', saveLoginSetup);
+  document.getElementById('btnGoogle').addEventListener('click', () => {
+    if (!state.tokenClient) return;
+    setLoginMsg('');
+    state.tokenClient.requestAccessToken({ prompt: 'select_account' });
+  });
 
   toggleIncomeFields();
 }
@@ -1112,15 +1117,16 @@ function whenGoogleReady() {
   return new Promise((resolve, reject) => {
     let tries = 0;
     const timer = setInterval(() => {
-      if (window.google && google.accounts && google.accounts.id) { clearInterval(timer); resolve(); }
+      if (window.google && google.accounts && google.accounts.oauth2) { clearInterval(timer); resolve(); }
       else if (++tries > 100) { clearInterval(timer); reject(new Error('timeout')); }
     }, 100);
   });
 }
 
 function initGoogleSignIn() {
-  const box = document.getElementById('loginGoogleBtn');
-  box.innerHTML = '';
+  const btn = document.getElementById('btnGoogle');
+  state.tokenClient = null;
+  btn.disabled = true;
   if (!state.config.apiUrl || !state.config.clientId) {
     setLoginMsg('Add the Web App URL and Client ID under Connection settings.');
     document.getElementById('loginSetup').open = true;
@@ -1128,21 +1134,35 @@ function initGoogleSignIn() {
   }
   setLoginMsg('');
   whenGoogleReady().then(() => {
-    google.accounts.id.initialize({ client_id: state.config.clientId, callback: onGoogleCredential });
-    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', width: 280 });
+    state.tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: state.config.clientId,
+      scope: 'openid email profile',
+      prompt: 'select_account',
+      callback: onGoogleToken,
+      error_callback: (err) => {
+        if (err && err.type === 'popup_failed_to_open') setLoginMsg('The sign-in pop-up was blocked. Allow pop-ups for this site and try again.');
+      }
+    });
+    btn.disabled = false;
   }).catch(() => setLoginMsg('Google sign-in could not load. Check your internet and reload the page.'));
 }
 
 function friendlyError(msg) {
+  const m = /^Unauthorized: (.+?) is not registered/i.exec(msg);
+  if (m) return m[1] + " isn't registered. Ask the admin to add this email, or tap Sign in and choose another account.";
   if (/failed to fetch|networkerror|load failed/i.test(msg)) return 'Cannot reach the server. Check your internet and the Web App URL.';
   if (/^Unauthorized/i.test(msg)) return "This Google account isn't registered. Ask the admin to add your email.";
   return msg;
 }
 
-async function onGoogleCredential(resp) {
+async function onGoogleToken(resp) {
+  if (!resp || resp.error || !resp.access_token) {
+    if (resp && resp.error && resp.error !== 'access_denied') setLoginMsg('Google sign-in failed. Please try again.');
+    return;
+  }
   setLoginMsg('Signing in…');
   try {
-    const out = await post({ action: 'login', idToken: resp.credential });
+    const out = await post({ action: 'login', accessToken: resp.access_token });
     state.sessionKey = out.sessionKey;
     state.user = out.user;
     localStorage.setItem(STORAGE_KEYS.SESSION, out.sessionKey);
