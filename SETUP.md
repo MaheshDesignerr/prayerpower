@@ -50,3 +50,4 @@ This project works **immediately in Demo Mode** (stored in your browser) and con
 3. **Install as an App (Optional):**
    - **iPhone (Safari):** Tap **Share** → **Add to Home Screen**.
    - **Android (Chrome):** Tap **⋮** → **Install App**.
+   - 
