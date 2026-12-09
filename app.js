@@ -6,8 +6,14 @@
 const STORAGE_KEYS = {
   CONFIG: 'cf_config_v1',
   DEMO_DATA: 'cf_demo_data_v1',
-  OFFLINE_QUEUE: 'cf_offline_queue_v1'
+  OFFLINE_QUEUE: 'cf_offline_queue_v1',
+  SESSION: 'cf_session_v1',
+  DEMO_FLAG: 'cf_demo_session'
 };
+
+// Optional: fill these in so every new device is pre-configured.
+const DEFAULT_API_URL = '';
+const DEFAULT_CLIENT_ID = '';
 
 const FUNDS = [
   'General Fund',
@@ -19,12 +25,12 @@ const FUNDS = [
 
 const state = {
   config: {
-    apiUrl: '',
-    clientId: '',
+    apiUrl: DEFAULT_API_URL,
+    clientId: DEFAULT_CLIENT_ID,
     churchName: 'Prayer Power Ministry',
     approvalLimit: 5000
   },
-  idToken: '',
+  sessionKey: '',
   user: { email: 'demo@church.org', name: 'Church Admin', role: 'Admin' },
   income: [],
   expenses: [],
@@ -41,11 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setDefaultDates();
   bindEvents();
 
-  if (state.config.apiUrl && state.config.clientId) {
-    initGoogleSignIn();
-  }
-
-  loadDemoOrLive();
+  boot();
   updateOfflineBadge();
 });
 
@@ -60,6 +62,8 @@ function loadConfig() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || '{}');
     Object.assign(state.config, saved);
   } catch (e) {}
+  if (!state.config.apiUrl) state.config.apiUrl = DEFAULT_API_URL;
+  if (!state.config.clientId) state.config.clientId = DEFAULT_CLIENT_ID;
 
   document.getElementById('cfgApiUrl').value = state.config.apiUrl || '';
   document.getElementById('cfgClientId').value = state.config.clientId || '';
@@ -147,6 +151,9 @@ function bindEvents() {
   document.getElementById('btnSyncOffline').addEventListener('click', syncOfflineQueue);
   document.getElementById('btnResetDemo').addEventListener('click', resetDemoData);
   document.getElementById('btnResetZero').addEventListener('click', resetEverythingToZero);
+  document.getElementById('btnAuth').addEventListener('click', () => (isLiveMode() ? signOut() : showLogin()));
+  document.getElementById('btnDemo').addEventListener('click', startDemo);
+  document.getElementById('btnLoginSetup').addEventListener('click', saveLoginSetup);
 
   toggleIncomeFields();
 }
@@ -273,11 +280,12 @@ function compressImage(file, maxWidth, quality) {
 /* ==================== DATA LOADING (DEMO & LIVE) ==================== */
 
 function isLiveMode() {
-  return Boolean(state.config.apiUrl && state.idToken);
+  return Boolean(state.config.apiUrl && state.sessionKey);
 }
 
 async function loadDemoOrLive() {
   const badge = document.getElementById('modeBadge');
+  updateAuthButton();
   if (isLiveMode()) {
     badge.textContent = 'Live Sync';
     badge.className = 'badge badge-live';
@@ -292,6 +300,7 @@ async function loadDemoOrLive() {
       renderAll();
       return;
     } catch (err) {
+      if (err.message === 'SESSION_EXPIRED') { signOutLocal('Your session ended. Please sign in again.'); return; }
       showToast('Live sync failed: ' + err.message);
     }
   }
@@ -1049,37 +1058,133 @@ function exportCsv() {
 
 /* ==================== GOOGLE AUTH & API ==================== */
 
-function initGoogleSignIn() {
-  if (!window.google || !state.config.clientId) return;
-  google.accounts.id.initialize({
-    client_id: state.config.clientId,
-    callback: (response) => {
-      state.idToken = response.credential;
-      showToast('Signed in with Google!');
-      loadDemoOrLive();
-    }
-  });
-  google.accounts.id.renderButton(
-    document.getElementById('g_id_signin'),
-    { theme: 'outline', size: 'large', width: 260 }
-  );
+/* ----- Login & session ----- */
+
+function boot() {
+  const key = localStorage.getItem(STORAGE_KEYS.SESSION);
+  if (state.config.apiUrl && key) {
+    state.sessionKey = key;
+    hideLogin();
+    loadDemoOrLive();
+  } else if (sessionStorage.getItem(STORAGE_KEYS.DEMO_FLAG)) {
+    hideLogin();
+    loadDemoOrLive();
+  } else {
+    showLogin();
+  }
 }
 
-async function callApi(action, data) {
+function showLogin() {
+  document.getElementById('loginApiUrl').value = state.config.apiUrl || '';
+  document.getElementById('loginClientId').value = state.config.clientId || '';
+  document.getElementById('loginScreen').hidden = false;
+  initGoogleSignIn();
+}
+
+function hideLogin() {
+  document.getElementById('loginScreen').hidden = true;
+}
+
+function setLoginMsg(text) {
+  document.getElementById('loginMsg').textContent = text || '';
+}
+
+function updateAuthButton() {
+  document.getElementById('btnAuth').textContent = isLiveMode() ? 'Sign out' : 'Sign in';
+}
+
+function startDemo() {
+  sessionStorage.setItem(STORAGE_KEYS.DEMO_FLAG, '1');
+  hideLogin();
+  loadDemoOrLive();
+}
+
+function saveLoginSetup() {
+  state.config.apiUrl = document.getElementById('loginApiUrl').value.trim();
+  state.config.clientId = document.getElementById('loginClientId').value.trim();
+  localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+  document.getElementById('cfgApiUrl').value = state.config.apiUrl;
+  document.getElementById('cfgClientId').value = state.config.clientId;
+  initGoogleSignIn();
+}
+
+function whenGoogleReady() {
+  return new Promise((resolve, reject) => {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (window.google && google.accounts && google.accounts.id) { clearInterval(timer); resolve(); }
+      else if (++tries > 100) { clearInterval(timer); reject(new Error('timeout')); }
+    }, 100);
+  });
+}
+
+function initGoogleSignIn() {
+  const box = document.getElementById('loginGoogleBtn');
+  box.innerHTML = '';
+  if (!state.config.apiUrl || !state.config.clientId) {
+    setLoginMsg('Add the Web App URL and Client ID under Connection settings.');
+    document.getElementById('loginSetup').open = true;
+    return;
+  }
+  setLoginMsg('');
+  whenGoogleReady().then(() => {
+    google.accounts.id.initialize({ client_id: state.config.clientId, callback: onGoogleCredential });
+    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', width: 280 });
+  }).catch(() => setLoginMsg('Google sign-in could not load. Check your internet and reload the page.'));
+}
+
+function friendlyError(msg) {
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) return 'Cannot reach the server. Check your internet and the Web App URL.';
+  if (/^Unauthorized/i.test(msg)) return "This Google account isn't registered. Ask the admin to add your email.";
+  return msg;
+}
+
+async function onGoogleCredential(resp) {
+  setLoginMsg('Signing in…');
+  try {
+    const out = await post({ action: 'login', idToken: resp.credential });
+    state.sessionKey = out.sessionKey;
+    state.user = out.user;
+    localStorage.setItem(STORAGE_KEYS.SESSION, out.sessionKey);
+    sessionStorage.removeItem(STORAGE_KEYS.DEMO_FLAG);
+    setLoginMsg('');
+    hideLogin();
+    await loadDemoOrLive();
+  } catch (e) {
+    setLoginMsg(friendlyError(e.message));
+  }
+}
+
+function signOutLocal(msg) {
+  state.sessionKey = '';
+  localStorage.removeItem(STORAGE_KEYS.SESSION);
+  sessionStorage.removeItem(STORAGE_KEYS.DEMO_FLAG);
+  state.income = []; state.expenses = []; state.transfers = []; state.donors = [];
+  renderAll();
+  updateAuthButton();
+  showLogin();
+  if (msg) setLoginMsg(msg);
+}
+
+async function signOut() {
+  const key = state.sessionKey;
+  try { if (key) await post({ action: 'logout', sessionKey: key }); } catch (e) {}
+  signOutLocal();
+}
+
+async function post(body) {
   const res = await fetch(state.config.apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action,
-      idToken: state.idToken,
-      data,
-      id: data?.id,
-      entityType: data?.entityType
-    })
+    body: JSON.stringify(body)
   });
   const json = await res.json();
   if (!json.ok) throw new Error(json.error || 'Request failed');
   return json.data;
+}
+
+async function callApi(action, data) {
+  return post({ action, sessionKey: state.sessionKey, data, id: data?.id, entityType: data?.entityType });
 }
 
 function saveSettings() {

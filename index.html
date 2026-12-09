@@ -17,12 +17,39 @@
   <!-- English + Proper Telugu Unicode Font Support -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+
+  <!-- Login screen -->
+  <div class="login" id="loginScreen" role="dialog" aria-labelledby="loginTitle">
+    <section class="login-brand">
+      <div class="login-logo-frame"><img src="./logo.jpg" alt="Prayer Power Ministry" class="login-logo" /></div>
+      <h2>Church Finance</h2>
+      <p>Every offering counted, recorded and accounted for.</p>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <h1 id="loginTitle">Sign in</h1>
+        <p class="login-lead">Use the Google account your pastor or treasurer added for you.</p>
+        <div class="login-google" id="loginGoogleBtn"></div>
+        <p class="login-msg" id="loginMsg" role="alert"></p>
+        <details class="login-setup" id="loginSetup">
+          <summary>Connection settings</summary>
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field"><label for="loginApiUrl">Apps Script Web App URL</label><input type="url" id="loginApiUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+            <div class="field"><label for="loginClientId">Google OAuth Client ID</label><input type="text" id="loginClientId" placeholder="...apps.googleusercontent.com" /></div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnLoginSetup">Save connection</button>
+          </div>
+        </details>
+        <p class="login-foot">You stay signed in on this device until it goes unused for 90 days.</p>
+        <button type="button" class="login-demo" id="btnDemo">Preview with demo data</button>
+      </div>
+    </section>
+  </div>
   <div class="app-shell">
     <!-- Desktop / Laptop Sidebar -->
     <aside class="sidebar">
@@ -56,6 +83,7 @@
         <div class="topbar-actions">
           <span class="badge badge-demo" id="modeBadge">Demo Mode</span>
           <span class="badge badge-role" id="roleBadge">Admin</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAuth">Sign in</button>
         </div>
       </header>
 
@@ -424,9 +452,6 @@
               <button type="button" class="btn btn-outline" id="btnSyncOffline">Sync Offline Drafts (<span id="offlineCount">0</span>)</button>
               <button type="button" class="btn btn-outline" id="btnResetDemo">Load Demo Data</button>
               <button type="button" class="btn btn-expense" id="btnResetZero">Reset Everything to Zero</button>
-            </div>
-            <div class="field full" id="googleSignInWrap">
-              <div id="g_id_signin"></div>
             </div>
           </div>
         </div>
