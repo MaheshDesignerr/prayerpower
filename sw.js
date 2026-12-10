@@ -1,4 +1,4 @@
-const CACHE_NAME = 'church-finance-v5';
+const CACHE_NAME = 'church-finance-v6';
 const ASSETS = [
   './',
   './index.html',

@@ -64,10 +64,8 @@ function loadConfig() {
     Object.assign(state.config, saved);
   } catch (e) {}
   if (!state.config.apiUrl) state.config.apiUrl = DEFAULT_API_URL;
-  if (!state.config.clientId) state.config.clientId = DEFAULT_CLIENT_ID;
 
   document.getElementById('cfgApiUrl').value = state.config.apiUrl || '';
-  document.getElementById('cfgClientId').value = state.config.clientId || '';
   document.getElementById('cfgChurchName').value = state.config.churchName || 'Prayer Power Ministry';
   document.getElementById('cfgApprovalLimit').value = state.config.approvalLimit || 5000;
   updateChurchBranding();
@@ -155,10 +153,8 @@ function bindEvents() {
   document.getElementById('btnAuth').addEventListener('click', () => (isLiveMode() ? signOut() : showLogin()));
   document.getElementById('btnDemo').addEventListener('click', startDemo);
   document.getElementById('btnLoginSetup').addEventListener('click', saveLoginSetup);
-  document.getElementById('btnGoogle').addEventListener('click', openEmailDialog);
-  document.getElementById('emailForm').addEventListener('submit', continueWithEmail);
-  document.getElementById('btnEmailCancel').addEventListener('click', closeEmailDialog);
-  document.getElementById('emailModal').addEventListener('click', (e) => { if (e.target.id === 'emailModal') closeEmailDialog(); });
+  document.getElementById('loginForm').addEventListener('submit', submitLogin);
+  document.getElementById('btnTogglePw').addEventListener('click', togglePassword);
 
   toggleIncomeFields();
 }
@@ -1081,17 +1077,25 @@ function boot() {
 
 function showLogin() {
   document.getElementById('loginApiUrl').value = state.config.apiUrl || '';
-  document.getElementById('loginClientId').value = state.config.clientId || '';
+  document.getElementById('loginEmail').value = localStorage.getItem(STORAGE_KEYS.LAST_EMAIL) || '';
+  document.getElementById('loginPassword').value = '';
   document.getElementById('loginScreen').hidden = false;
-  initGoogleSignIn();
+  if (!state.config.apiUrl) {
+    setLoginMsg('Add the Web App URL under Connection settings.');
+    document.getElementById('loginSetup').open = true;
+  } else {
+    setLoginMsg('');
+  }
 }
 
 function hideLogin() {
   document.getElementById('loginScreen').hidden = true;
 }
 
-function setLoginMsg(text) {
-  document.getElementById('loginMsg').textContent = text || '';
+function setLoginMsg(text, ok) {
+  const el = document.getElementById('loginMsg');
+  el.textContent = text || '';
+  el.classList.toggle('ok', Boolean(ok));
 }
 
 function updateAuthButton() {
@@ -1106,107 +1110,57 @@ function startDemo() {
 
 function saveLoginSetup() {
   state.config.apiUrl = document.getElementById('loginApiUrl').value.trim();
-  state.config.clientId = document.getElementById('loginClientId').value.trim();
   localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
   document.getElementById('cfgApiUrl').value = state.config.apiUrl;
-  document.getElementById('cfgClientId').value = state.config.clientId;
-  initGoogleSignIn();
+  if (state.config.apiUrl) setLoginMsg('Connection saved. You can sign in now.', true);
+  else setLoginMsg('Add the Web App URL.');
 }
 
-function whenGoogleReady() {
-  return new Promise((resolve, reject) => {
-    let tries = 0;
-    const timer = setInterval(() => {
-      if (window.google && google.accounts && google.accounts.oauth2) { clearInterval(timer); resolve(); }
-      else if (++tries > 100) { clearInterval(timer); reject(new Error('timeout')); }
-    }, 100);
-  });
-}
-
-function isValidClientId(id) {
-  return /^\d+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(id);
-}
-
-function initGoogleSignIn() {
-  const btn = document.getElementById('btnGoogle');
-  btn.disabled = true;
-  state.config.apiUrl = (state.config.apiUrl || '').trim();
-  state.config.clientId = (state.config.clientId || '').trim();
-  if (!state.config.apiUrl || !state.config.clientId) {
-    setLoginMsg('Add the Web App URL and Client ID under Connection settings.');
-    document.getElementById('loginSetup').open = true;
-    return;
-  }
-  if (!isValidClientId(state.config.clientId)) {
-    setLoginMsg('The Client ID looks wrong. It should look like 123456789-abc...apps.googleusercontent.com. Copy it again from Google Cloud, under Clients.');
-    document.getElementById('loginSetup').open = true;
-    return;
-  }
-  setLoginMsg('');
-  whenGoogleReady()
-    .then(() => { btn.disabled = false; })
-    .catch(() => setLoginMsg('Google sign-in could not load. Check your internet and reload the page.'));
-}
-
-function openEmailDialog() {
-  const input = document.getElementById('signinEmail');
-  input.value = localStorage.getItem(STORAGE_KEYS.LAST_EMAIL) || '';
-  document.getElementById('emailErr').textContent = '';
-  document.getElementById('emailModal').hidden = false;
-  setTimeout(() => input.focus(), 60);
-}
-
-function closeEmailDialog() {
-  document.getElementById('emailModal').hidden = true;
-}
-
-function continueWithEmail(e) {
-  e.preventDefault();
-  const email = document.getElementById('signinEmail').value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    document.getElementById('emailErr').textContent = 'Enter a valid email address.';
-    return;
-  }
-  localStorage.setItem(STORAGE_KEYS.LAST_EMAIL, email);
-  closeEmailDialog();
-  setLoginMsg('');
-  state.tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: state.config.clientId,
-    scope: 'openid email profile',
-    hint: email,
-    callback: onGoogleToken,
-    error_callback: (err) => {
-      if (err && err.type === 'popup_failed_to_open') setLoginMsg('The sign-in pop-up was blocked. Allow pop-ups for this site and try again.');
-    }
-  });
-  state.tokenClient.requestAccessToken();
+function togglePassword() {
+  const input = document.getElementById('loginPassword');
+  const btn = document.getElementById('btnTogglePw');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? 'Hide' : 'Show';
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 }
 
 function friendlyError(msg) {
-  const m = /^Unauthorized: (.+?) is not registered/i.exec(msg);
-  if (m) return m[1] + " isn't registered. Ask the admin to add this email, or tap Sign in and choose another account.";
   if (/failed to fetch|networkerror|load failed/i.test(msg)) return 'Cannot reach the server. Check your internet and the Web App URL.';
-  if (/^Unauthorized/i.test(msg)) return "This Google account isn't registered. Ask the admin to add your email.";
-  return msg;
+  if (/unexpected token|not valid json|json/i.test(msg)) return 'The server did not answer correctly. Check the Web App URL, and that it is deployed for Anyone.';
+  return msg.replace(/^Unauthorized:\s*/i, '');
 }
 
-async function onGoogleToken(resp) {
-  if (!resp || resp.error || !resp.access_token) {
-    if (resp && resp.error && resp.error !== 'access_denied') setLoginMsg('Google sign-in failed. Please try again.');
+async function submitLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  if (!state.config.apiUrl) {
+    setLoginMsg('Add the Web App URL under Connection settings.');
+    document.getElementById('loginSetup').open = true;
     return;
   }
-  setLoginMsg('Signing in…');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setLoginMsg('Enter a valid email address.'); return; }
+  if (!password) { setLoginMsg('Enter your password.'); return; }
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+  setLoginMsg('');
   try {
-    const out = await post({ action: 'login', accessToken: resp.access_token });
+    const out = await post({ action: 'login', email, password });
+    localStorage.setItem(STORAGE_KEYS.LAST_EMAIL, email);
     state.sessionKey = out.sessionKey;
     state.user = out.user;
     localStorage.setItem(STORAGE_KEYS.SESSION, out.sessionKey);
     sessionStorage.removeItem(STORAGE_KEYS.DEMO_FLAG);
-    setLoginMsg('');
+    document.getElementById('loginPassword').value = '';
     hideLogin();
     await loadDemoOrLive();
-  } catch (e) {
-    setLoginMsg(friendlyError(e.message));
+  } catch (err) {
+    setLoginMsg(friendlyError(err.message));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
   }
 }
 
@@ -1244,13 +1198,11 @@ async function callApi(action, data) {
 
 function saveSettings() {
   state.config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
-  state.config.clientId = document.getElementById('cfgClientId').value.trim();
   state.config.churchName = document.getElementById('cfgChurchName').value.trim() || 'Prayer Power Ministry';
   state.config.approvalLimit = Number(document.getElementById('cfgApprovalLimit').value) || 5000;
 
   localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
   updateChurchBranding();
-  if (state.config.clientId) initGoogleSignIn();
   loadDemoOrLive();
   showToast('Settings saved.');
 }

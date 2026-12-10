@@ -20,7 +20,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./styles.css" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -34,15 +33,26 @@
     <section class="login-panel">
       <div class="login-card">
         <h1 id="loginTitle">Sign in</h1>
-        <p class="login-lead">Use the Google account your pastor or treasurer added for you.</p>
-        <div class="login-google"><button type="button" class="btn-google" id="btnGoogle" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button></div>
-        <p class="login-hint">You will be asked which Google account to use.</p>
-        <p class="login-msg" id="loginMsg" role="alert"></p>
+        <p class="login-lead">Enter the email and password given to you by the church admin.</p>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@gmail.com" />
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="loginPassword">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" />
+              <button type="button" class="pw-toggle" id="btnTogglePw" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <p class="login-msg" id="loginMsg" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Sign in</button>
+        </form>
         <details class="login-setup" id="loginSetup">
           <summary>Connection settings</summary>
           <div class="form-grid" style="margin-top:12px;">
             <div class="field"><label for="loginApiUrl">Apps Script Web App URL</label><input type="url" id="loginApiUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-            <div class="field"><label for="loginClientId">Google OAuth Client ID</label><input type="text" id="loginClientId" placeholder="...apps.googleusercontent.com" /></div>
             <button type="button" class="btn btn-primary btn-sm" id="btnLoginSetup">Save connection</button>
           </div>
         </details>
@@ -50,23 +60,6 @@
         <button type="button" class="login-demo" id="btnDemo">Preview with demo data</button>
       </div>
     </section>
-
-    <!-- Email dialog -->
-    <div class="email-modal" id="emailModal" hidden role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
-      <form class="email-box" id="emailForm" novalidate>
-        <h3 id="emailModalTitle">Which account?</h3>
-        <p class="lead">Enter the email address that was added as admin, accountant or viewer.</p>
-        <div class="field">
-          <label for="signinEmail">Email address</label>
-          <input type="email" id="signinEmail" autocomplete="email" inputmode="email" autocapitalize="none" placeholder="name@gmail.com" />
-        </div>
-        <p class="login-msg" id="emailErr" role="alert"></p>
-        <div class="email-actions">
-          <button type="button" class="btn btn-outline" id="btnEmailCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary">Continue with Google</button>
-        </div>
-      </form>
-    </div>
   </div>
   <div class="app-shell">
     <!-- Desktop / Laptop Sidebar -->
@@ -452,10 +445,6 @@
             <div class="field full">
               <label>Google Apps Script Web App URL</label>
               <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-            </div>
-            <div class="field full">
-              <label>Google OAuth Client ID (for Google Sign-In)</label>
-              <input type="text" id="cfgClientId" placeholder="123456789-xxxx.apps.googleusercontent.com" />
             </div>
             <div class="field">
               <label>Church Name (English or తెలుగు)</label>
