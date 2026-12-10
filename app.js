@@ -155,6 +155,17 @@ function bindEvents() {
   document.getElementById('btnLoginSetup').addEventListener('click', saveLoginSetup);
   document.getElementById('loginForm').addEventListener('submit', submitLogin);
   document.getElementById('btnTogglePw').addEventListener('click', togglePassword);
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (chip) {
+      const input = document.getElementById(chip.dataset.for);
+      if (input) {
+        input.value = chip.dataset.add === 'clear' ? '' : String((parseFloat(input.value) || 0) + Number(chip.dataset.add));
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    if (navigator.vibrate && e.target.closest('.bnav-btn, .seg-btn, .chip')) navigator.vibrate(8);
+  });
 
   toggleIncomeFields();
 }
@@ -230,10 +241,10 @@ async function handleFileSelect(event, prefix) {
         ? `<img src="${attachment.base64}" alt="Preview" />`
         : `<div style="font-size:28px;">📄</div>`}
       <div style="flex:1; min-width:0;">
-        <div style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(attachment.fileName)}</div>
+        <div style="font-size:13px; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-all;">${escapeHtml(attachment.fileName)}</div>
         <div style="font-size:12px; color:var(--text-muted);">Ready to attach</div>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="clearAttachment('${prefix}')">✕</button>
+      <button type="button" class="btn btn-outline btn-sm" aria-label="Remove attachment" onclick="clearAttachment('${prefix}')">✕</button>
     `;
   } catch (err) {
     showToast('Could not process file. Please try another.');

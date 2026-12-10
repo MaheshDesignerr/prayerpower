@@ -201,16 +201,36 @@
 
           <!-- INCOME FORM -->
           <form id="formIncome" class="form-grid">
-            <div class="field">
+            <div class="field half">
               <label>Date</label>
               <input type="date" id="incDate" required />
             </div>
-            <div class="field">
+            <div class="field half">
+              <label>Amount (₹)</label>
+              <input type="number" id="incAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="chips full" role="group" aria-label="Quick amount">
+              <button type="button" class="chip" data-for="incAmount" data-add="100">+100</button>
+              <button type="button" class="chip" data-for="incAmount" data-add="500">+500</button>
+              <button type="button" class="chip" data-for="incAmount" data-add="1000">+1000</button>
+              <button type="button" class="chip" data-for="incAmount" data-add="5000">+5000</button>
+              <button type="button" class="chip chip-clear" data-for="incAmount" data-add="clear">Clear</button>
+            </div>
+            <div class="field half">
               <label>Income Type</label>
               <select id="incType">
                 <option value="Weekly Offering">Weekly Offering</option>
                 <option value="Individual Donation">Individual Donation</option>
                 <option value="Special Collection">Special Collection</option>
+              </select>
+            </div>
+            <div class="field half">
+              <label>Payment Mode</label>
+              <select id="incMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
               </select>
             </div>
             <div class="field" id="incServiceWrap">
@@ -231,19 +251,6 @@
                 <option value="Special Event Fund">Special Event Fund</option>
               </select>
             </div>
-            <div class="field">
-              <label>Amount (₹)</label>
-              <input type="number" id="incAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
-            </div>
-            <div class="field">
-              <label>Payment Mode</label>
-              <select id="incMode">
-                <option value="Cash">Cash</option>
-                <option value="UPI">UPI</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cheque">Cheque</option>
-              </select>
-            </div>
             <div class="field" id="incDonorWrap">
               <label>Donor Name (English or తెలుగు)</label>
               <input type="text" id="incDonor" placeholder="Enter donor name" />
@@ -262,13 +269,13 @@
               <label>UTR / Cheque / Reference No (Optional)</label>
               <input type="text" id="incRef" placeholder="Ref number if UPI/Bank/Cheque" />
             </div>
-            <div class="field" id="incCount1Wrap">
+            <div class="field half" id="incCount1Wrap">
               <label>Counted By (Person 1)</label>
-              <input type="text" id="incCount1" placeholder="Treasurer / Deacon name" />
+              <input type="text" id="incCount1" placeholder="Treasurer name" />
             </div>
-            <div class="field" id="incCount2Wrap">
+            <div class="field half" id="incCount2Wrap">
               <label>Counted By (Person 2)</label>
-              <input type="text" id="incCount2" placeholder="Second witness name" />
+              <input type="text" id="incCount2" placeholder="Witness name" />
             </div>
             <div class="field full">
               <label>Notes (Optional, English or తెలుగు)</label>
@@ -286,18 +293,29 @@
                 <div id="incPreview" class="attach-preview" style="display:none;"></div>
               </div>
             </div>
-            <div class="full">
+            <div class="full sticky-save">
               <button type="submit" class="btn btn-income btn-block">Save Income Entry</button>
             </div>
           </form>
 
           <!-- EXPENSE FORM -->
           <form id="formExpense" class="form-grid" style="display:none;">
-            <div class="field">
+            <div class="field half">
               <label>Date</label>
               <input type="date" id="expDate" required />
             </div>
-            <div class="field">
+            <div class="field half">
+              <label>Amount (₹)</label>
+              <input type="number" id="expAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="chips full" role="group" aria-label="Quick amount">
+              <button type="button" class="chip" data-for="expAmount" data-add="100">+100</button>
+              <button type="button" class="chip" data-for="expAmount" data-add="500">+500</button>
+              <button type="button" class="chip" data-for="expAmount" data-add="1000">+1000</button>
+              <button type="button" class="chip" data-for="expAmount" data-add="5000">+5000</button>
+              <button type="button" class="chip chip-clear" data-for="expAmount" data-add="clear">Clear</button>
+            </div>
+            <div class="field half">
               <label>Expense Category</label>
               <select id="expCategory">
                 <option value="Food and Feeding Programs">Food and Feeding Programs</option>
@@ -309,7 +327,7 @@
                 <option value="Salaries and Honorariums">Salaries and Honorariums</option>
               </select>
             </div>
-            <div class="field">
+            <div class="field half">
               <label>Fund</label>
               <select id="expFund">
                 <option value="General Fund">General Fund</option>
@@ -318,10 +336,6 @@
                 <option value="Mission Fund">Mission Fund</option>
                 <option value="Special Event Fund">Special Event Fund</option>
               </select>
-            </div>
-            <div class="field">
-              <label>Amount (₹)</label>
-              <input type="number" id="expAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
             </div>
             <div class="field">
               <label>Paid To (Person / Vendor, English or తెలుగు)</label>
@@ -352,16 +366,27 @@
                 <div id="expPreview" class="attach-preview" style="display:none;"></div>
               </div>
             </div>
-            <div class="full">
+            <div class="full sticky-save">
               <button type="submit" class="btn btn-expense btn-block">Save Expense Entry</button>
             </div>
           </form>
 
           <!-- TRANSFER (CONTRA) FORM -->
           <form id="formTransfer" class="form-grid" style="display:none;">
-            <div class="field">
+            <div class="field half">
               <label>Date</label>
               <input type="date" id="trfDate" required />
+            </div>
+            <div class="field half">
+              <label>Amount (₹)</label>
+              <input type="number" id="trfAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="chips full" role="group" aria-label="Quick amount">
+              <button type="button" class="chip" data-for="trfAmount" data-add="100">+100</button>
+              <button type="button" class="chip" data-for="trfAmount" data-add="500">+500</button>
+              <button type="button" class="chip" data-for="trfAmount" data-add="1000">+1000</button>
+              <button type="button" class="chip" data-for="trfAmount" data-add="5000">+5000</button>
+              <button type="button" class="chip chip-clear" data-for="trfAmount" data-add="clear">Clear</button>
             </div>
             <div class="field">
               <label>Transfer Type</label>
@@ -371,17 +396,13 @@
                 <option value="Inter-Fund">Inter-Fund Transfer</option>
               </select>
             </div>
-            <div class="field">
+            <div class="field half">
               <label>From Account / Fund</label>
               <input type="text" id="trfFrom" value="Cash-in-Hand" required />
             </div>
-            <div class="field">
+            <div class="field half">
               <label>To Account / Fund</label>
               <input type="text" id="trfTo" value="Bank Account" required />
-            </div>
-            <div class="field">
-              <label>Amount (₹)</label>
-              <input type="number" id="trfAmount" inputmode="decimal" step="0.01" min="1" placeholder="0.00" required />
             </div>
             <div class="field">
               <label>Reference / Deposit Slip No</label>
@@ -391,7 +412,7 @@
               <label>Notes (English or తెలుగు)</label>
               <input type="text" id="trfNotes" placeholder="Reason or committee approval note" />
             </div>
-            <div class="full">
+            <div class="full sticky-save">
               <button type="submit" class="btn btn-primary btn-block">Save Transfer Entry</button>
             </div>
           </form>
@@ -478,12 +499,12 @@
 
   <!-- Mobile / iPhone Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="bnav-btn active" data-page="dashboard"><span class="bnav-icon">📊</span><span>Home</span></button>
-    <button class="bnav-btn" data-page="analysis"><span class="bnav-icon">📈</span><span>Analysis</span></button>
-    <button class="bnav-btn" data-page="add"><span class="bnav-icon">➕</span><span>Add</span></button>
-    <button class="bnav-btn" data-page="transactions"><span class="bnav-icon">📋</span><span>History</span></button>
-    <button class="bnav-btn" data-page="donors"><span class="bnav-icon">👥</span><span>Donors</span></button>
-    <button class="bnav-btn" data-page="settings"><span class="bnav-icon">⚙️</span><span>Setup</span></button>
+    <button class="bnav-btn active" data-page="dashboard"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span>Home</span></button>
+    <button class="bnav-btn" data-page="analysis"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><span>Analysis</span></button>
+    <button class="bnav-btn bnav-add" data-page="add"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Add</span></button>
+    <button class="bnav-btn" data-page="transactions"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>History</span></button>
+    <button class="bnav-btn" data-page="donors"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.7.2 4.5 2 4.5 4.8"/></svg></span><span>Donors</span></button>
+    <button class="bnav-btn" data-page="settings"><span class="bnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>Setup</span></button>
   </nav>
 
   <div id="toast" class="toast"></div>
